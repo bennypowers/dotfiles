@@ -32,16 +32,23 @@
       "type": "memory",
       "format": "{1} / {2} ({3})"
     },
+    "physicalmemory",
     {
       "type": "swap",
       "format": "{1} / {2} ({3})"
     },
     {
       "type": "disk",
+      "key": "Filesystem",
       "hideFS": [
         "fuse.sshfs",
         "sshfs"
       ]
+    },
+    {
+      "type": "physicaldisk",
+      "key": "NVMe",
+      "format": "{name} {size}"
     },
     "keyboard",
     "mouse",
