@@ -11,10 +11,22 @@ Projects
 Public
 Videos
 
+.config/AM2*
+.config/Antigravity
 .config/Beyond-All-Reason
+.config/Bitwarden
 .config/Nextcloud
+.config/Epic
+.config/**/tls
 .config/QtProject.conf
 .config/VSCodium
+.config/NetBird
+.config/lan-mouse/lan-mouse.pem
+.config/netbird
+.config/fragments
+.config/hylki
+.config/strata/**/.*
+.config/.firefox-mcp/output
 .config/Yubico
 .config/abiword/profile
 .config/btop/themes/noctalia.theme
@@ -28,6 +40,10 @@ Videos
 .config/fish/completions/glab.fish
 .config/fish/completions/tradingagents.fish
 .config/fish/conf.d/env.fish
+.config/fish/conf.d/enmaas.fish
+.config/fish/conf.d/claude-code-vertex.fish
+.config/fish/functions/claude.fish
+.config/claude-code-vertex
 .config/fish/fish_variables
 .config/gcloud
 .config/geary/goa_account_*
@@ -71,7 +87,9 @@ Videos
 .agents/skills
 
 CLAUDE.local.md
-.claude
+# Exclude contents (not the dir itself) so the negation below actually works:
+# "it is not possible to re-include a file if a parent directory is excluded"
+.claude/*
 !.claude/CLAUDE.md
 .claude.json
 .claude.json.backup
@@ -145,6 +163,8 @@ Icon
 .VolumeIcon.icns
 .com.apple.timemachine.donotpresent
 
+.firefox-mcp/output
+
 # Directories potentially created on remote AFP share
 .AppleDB
 .AppleDesktop
@@ -152,6 +172,44 @@ Network Trash Folder
 Temporary Items
 .apdisk
 Yubico
+
+# ML / AI model artifacts — ideally these live in XDG cache/state dirs,
+# but tools scatter them everywhere, so ignore by name too.
+models/
+saber-packs/
+saber-root/
+saber-cache/
+*.gguf
+*.safetensors
+*.rad
+*.ckpt
+*.pth
+*.onnx
+*.tflite
+*.mlmodel
+*.h5
+.cache/llama-server
+.cache/huggingface
+
+# Secrets, credentials, key material
+.android/
+.config/fdb-pass
+.config/glab-cli/hosts.yml
+.config/glab-cli/hosts.yaml
+.config/gh/hosts.yml
+
+# Shell / REPL history
+.bun_repl_history
+.python_history
+.zsh_history
+
+# Archives / encrypted backups / stray binaries
+*.tgz
+*.tar.gz
+*.rar
+*.7z
+*.rufin-backup
+t3bin
 
 # Dev Stuff
 node_modules
@@ -166,6 +224,10 @@ node_modules
 .local/zephyr-sdk-*/
 
 .var/app
+
+.pi/msg-bridge*
+
+go/pkg/mod
 
 # Dotfiles repo see https://www.atlassian.com/git/tutorials/dotfiles
 .cfg
