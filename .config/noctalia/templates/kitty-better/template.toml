@@ -1,0 +1,8 @@
+[theme.templates]
+enable_builtin_templates = true   # leave kitty disabled in the built-in list
+
+[theme.templates.user.kitty-better]
+input_path  = "~/.local/state/noctalia/community-templates/kitty-better/kitty-better.conf"
+output_path = "$XDG_CONFIG_HOME/kitty/themes/noctalia.conf"
+post_hook   = "bash ~/.local/state/noctalia/community-templates/kitty-better/apply.sh"
+undo_hook   = "bash ~/.local/state/noctalia/community-templates/kitty-better/undo.sh"

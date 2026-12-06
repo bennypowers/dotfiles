@@ -1,0 +1,17 @@
+[theme.templates]
+enable_builtin_templates = true   # leave kitty disabled in the built-in list
+
+[theme.templates.user.kitty-better]
+input_path  = "~/.config/noctalia/templates/kitty-better/kitty-better.conf"
+output_path = "$XDG_CONFIG_HOME/kitty/themes/noctalia.conf"
+post_hook   = "bash ~/.config/noctalia/templates/kitty-better/apply.sh"
+# undo_hook   = "bash ~/.config/noctalia/templates/kitty-better/undo.sh"
+
+[theme.templates.user.eix]
+input_path = "~/.config/noctalia/templates/eix/eix.conf"
+output_path = "$HOME/.eixrc"
+
+# remove when built-in
+[theme.templates.user.luciole]
+input_path = "~/.config/noctalia/templates/luciole.toml"
+output_path = "~/.config/luciole/colors.toml"
