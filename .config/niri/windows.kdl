@@ -21,13 +21,25 @@ window-rule {
   }
 }
 
+// These are the default values:
+blur {
+    // off
+    passes 5
+    offset 3
+    noise 0.01
+    saturation 1.5
+}
+
 // Floating windows
 window-rule {
   match app-id="com.github.finefindus.eyedropper" // eye dropper
   match app-id="com.libretro.RetroArch" // Retroarch
   match app-id="com.nextcloud.desktopclient.nextcloud"
   match app-id="com.saivert.pwvucontrol"
+  match app-id="de.feschber.LanMouse"
   match app-id="dev.bennypowers.Shuk"
+  match app-id="dev.bennypowers.Hashev"
+  match app-id="io.github.nate_xyz.Chromatic"
   match app-id="io.gitlab.adhami3310.Impression" // Impression
   match app-id="io.github.tfuxu.floodit" // Flood It!
   match app-id="org.gnome.Mines"
@@ -46,10 +58,23 @@ window-rule {
   open-floating true
 }
 
+// fragments
+window-rule {
+  match app-id="de.haeckerfelix.Fragments"
+  default-column-width { proportion 0.25; }
+}
+
 // kitty
 window-rule {
   match app-id="kitty"
   default-column-width { proportion 0.25; }
+}
+
+// steam games
+window-rule {
+  match app-id="ff7rebirth_.exe"
+  open-fullscreen true
+  open-focused true
 }
 
 window-rule {
@@ -97,6 +122,11 @@ window-rule {
   match app-id="org.gnome.SwellFoop"
   default-window-height { fixed 1145; }
   default-column-width { fixed 1475; }
+}
+
+window-rule {
+    match app-id="gamescope"
+    open-fullscreen true
 }
 
 // Virt manager controls

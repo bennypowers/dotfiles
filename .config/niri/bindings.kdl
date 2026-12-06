@@ -1,7 +1,7 @@
 binds {
   // Mod+Escape repeat=false hotkey-overlay-title="Lock Screen" { spawn "qs" "-c" "noctalia-shell" "ipc" "call" "lockScreen" "lock"; }
+  // Mod+p repeat=false hotkey-overlay-title="Launcher" { spawn-sh "noctalia msg panel-toggle launcher"; }
   Mod+Comma repeat=false hotkey-overlay-title="Noctalia Settings" { spawn-sh "noctalia msg settings-toggle"; }
-  Mod+p repeat=false hotkey-overlay-title="Launcher" { spawn-sh "noctalia msg panel-toggle launcher"; }
   Mod+S repeat=false hotkey-overlay-title="Control Center" { spawn-sh "noctalia msg panel-toggle control-center"; }
 
   // binds cheatsheet
@@ -23,7 +23,7 @@ binds {
   Mod+Shift+Alt+k { move-window-to-workspace-up; }
   Mod+Shift+Alt+j { move-window-to-workspace-down; }
 
-  Mod+Tab { focus-window-down-or-column-right; }
+  Mod+Tab { spawn-sh "noctalia msg window-switcher"; }
   Mod+Shift+Tab { focus-window-up-or-column-left; }
   Mod+Ctrl+h { consume-or-expel-window-left; }
   Mod+Ctrl+l { consume-or-expel-window-right; }
@@ -44,10 +44,13 @@ binds {
 
   // # Applications
   Mod+t repeat=false hotkey-overlay-title="Terminal" { spawn "uwsm" "app" "--" "kitty-smart-launch"; }
-  Mod+f repeat=false hotkey-overlay-title="Files" { spawn "uwsm" "app" "--" "nautilus"; }
-  Mod+e repeat=false hotkey-overlay-title="Email" { spawn "uwsm" "app" "--" "stamp"; }
+  Mod+f repeat=false hotkey-overlay-title="Files" { spawn "uwsm" "app" "--" "luciole"; }
+  Mod+e repeat=false hotkey-overlay-title="Email" { spawn "uwsm" "app" "--" "hylki"; }
   Mod+b repeat=false hotkey-overlay-title="Browser" { spawn "uwsm" "app" "--" "flatpak" "run" "app.zen_browser.zen"; }
-  Mod+o repeat=false { toggle-overview; }
+
+  Mod {
+    release { toggle-overview; }
+  }
 
   MouseForward { toggle-overview; }
 

@@ -1,6 +1,7 @@
 include "options.kdl"
-include "noctalia.kdl"
 include "noctalia-layers.kdl"
 include "io.kdl"
 include "bindings.kdl"
 include "windows.kdl"
+
+include "noctalia.kdl"

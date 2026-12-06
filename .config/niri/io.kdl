@@ -19,10 +19,13 @@ input {
 
 output "DP-1" {
   mode "5120x2160@120.000"
+  variable-refresh-rate
   position x=0 y=0
   scale 1
-  variable-refresh-rate
-  // bit-depth 10
+  // waiting on yalter to impl
+  // hdr mode="on" {
+  //   reference-luminance 300
+  // }
 }
 
 output "HDMI-A-1" {
