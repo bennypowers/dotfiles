@@ -28,6 +28,7 @@ vim.lsp.enable {
   'jsonls',
   'lua_ls',
   'marksman',
+  'pylsp',
   'qmlls',
   'rust_analyzer',
   'stylelint_lsp',
