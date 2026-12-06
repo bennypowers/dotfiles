@@ -69,7 +69,11 @@ require 'lualine'.setup {
       end
       return s
     end },
-    lualine_x = { 'encoding', 'fileformat', 'filetype' },
+    lualine_x = { function()
+      -- live word/char count while editing a pi prompt
+      if not vim.b.prompt_editor then return '' end
+      return require'prompt-editor'.stats()
+    end, 'encoding', 'fileformat', 'filetype' },
     lualine_y = { 'progress' },
     lualine_z = { 'location' },
   },
