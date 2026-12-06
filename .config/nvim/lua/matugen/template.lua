@@ -8,7 +8,7 @@ return {
   base04 = '{{colors.on_surface_variant.default.hex}}', -- Dark Foreground (status bars)
   base05 = '{{colors.on_surface.default.hex}}', -- Default Foreground
   base06 = '{{colors.on_surface.default.hex}}', -- Light Foreground
-  base07 = '{{colors.on_background.default.hex}}', -- Lightest Foreground
+  base07 = '{{colors.on_background.default.hex | darken 10}}', -- Lightest Foreground
   -- Accent colors
   base08 = '{{colors.error.default.hex}}', -- Variables, XML Tags, Errors
   base09 = '{{colors.tertiary.default.hex}}', -- Integers, Constants
