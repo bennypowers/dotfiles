@@ -84,7 +84,15 @@ Videos
 .AppleDouble
 .LSOverride
 
+.magnitude/cache
 .agents/skills
+
+.terminfo
+
+.git-template/hooks/
+
+.config/rh-gitleaks/auth.jwt
+.config/pre-commit/config.yaml
 
 CLAUDE.local.md
 # Exclude contents (not the dir itself) so the negation below actually works:
