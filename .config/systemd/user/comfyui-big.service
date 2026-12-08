@@ -1,0 +1,27 @@
+[Unit]
+Description=ComfyUI Big — R9700 32GB, on-demand (stop LLM engines first)
+# NOT WantedBy=default.target: start on demand with
+#   systemctl --user start comfyui-big
+# after stopping the LLM engines; the guard script refuses otherwise.
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment="MIOPEN_FIND_MODE=2"
+# gfx1201 (RDNA4) has no MLIR attention solutions yet
+Environment="TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1"
+
+# Refuses to start unless torch cuda:1 is the R9700 AND the card is
+# VRAM-idle (no radiance/llama-server/saber resident). See
+# ~/Developer/homelab/INCIDENT-2026-12-07-r9700-gpu-hang-freeze.md
+ExecStartPre=%h/Developer/homelab/scripts/comfyui-big-guard.sh
+
+# --cuda-device 1 = R9700 (torch order: cuda:0 = 9070 XT, cuda:1 = R9700).
+# Separate sqlite db + port 8189; shares the base-directory (models) with
+# the main comfyui instance on 8188. --reserve-vram 1: no display attached
+# to the R9700, just a small margin.
+ExecStart=/usr/bin/comfyui --base-directory %S/comfyui --database-url sqlite:///%S/comfyui/user/comfyui-big.db --listen 127.0.0.1 --port 8189 --use-pytorch-cross-attention --cuda-device 1 --reserve-vram 1
+
+[Install]
+WantedBy=default.target
