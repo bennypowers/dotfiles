@@ -16,7 +16,7 @@
   cp  = cherry-pick
 	count = "!f() { compareBranch=${1-master}; git rev-list --count HEAD ^$compareBranch; }; f"
 	f = !git ls-files | grep -i
-	fush = push --force
+	fush = push --force-with-lease
 	lg = log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
 	h = push
 	ht = push --tags
@@ -44,6 +44,7 @@
 	ff = only
 [init]
 	defaultBranch = main
+	templateDir = /home/bennyp/.git-template
 
 [merge]
   tool = vimdiff
@@ -82,3 +83,6 @@
   insteadOf = git@github.com:
   insteadOf = github.com:
   insteadOf = git://github.com:
+[rh-pre-commit]
+	enableLocalConfig = false
+	checkSecrets = true
