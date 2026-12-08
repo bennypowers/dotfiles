@@ -1,0 +1,38 @@
+# radiance serving of Qwen4 35B-A3B IQR-V4 (DFlash2 drafter bundled).
+# Container: StillDeadcode/qwen4-35b-a3b-iqr-v4, iq4r rung (~21.5 GiB VRAM,
+# tp:1 fits one 32GB card). Settings + checkpoint-slots cap per docs/GUIDE.md.
+#
+# Run:  radiance --config radiance/qwen4-35b-a3b-r9700.yaml
+# Check: radiance --config radiance/qwen4-35b-a3b-r9700.yaml --check
+server:
+  host: 127.0.0.1
+  port: 8080
+  log: info
+
+memory:
+  gpu-headroom-mib: 512
+
+models:
+  qwen4-35b-a3b:
+    # Repo id; radiance hfgets into the default download-dir. The hub repo holds all 14
+    # rungs (634 GiB), so the fetch always ends in hfget exit 3 ("does not
+    # fit") and radiance serves the local copy -- but only because
+    # ~/.cache/radiance/hf/.../.hfget-manifest marks iq4r as fetched (sha256-verified;
+    # do not delete it). CAVEAT: if free space on /home ever exceeds ~594 GiB,
+    # startup fetches the 13 missing rungs instead -- keep an eye on that, or
+    # fall back to the absolute .rad path.
+    model: StillDeadcode/qwen4-35b-a3b-iqr-v4
+    tp: 1
+    cards: [1]                    # R9700 32GB (radiance enumerates it as device 1; 9070 XT is device 0)
+    max-model-len: 524288
+    # 1M OOMs at startup (per-seq admission/geometry breaks upstream of the
+    # KV pool); 524288 is the verified ceiling. Container is 1M-calibrated.
+    # max-model-len: 1048576
+    kv-cache-dtype: i8
+    ngram-placement: disk         # 19.07 GiB PLE table streams, never VRAM
+    checkpoint-slots: 32          # default 320 slots pinned 19.8 GiB -> KFD stalls
+    num-speculative-tokens: 3     # DFlash2: block = n+1 must be a power of two
+                                  # -> drafts 1/3 only. 2 = block 3 is
+                                  # "unsupported"; 7 = block 8 (the trained
+                                  # point) crashes at long prompts -- avoid.
+    max-num-seqs: 8

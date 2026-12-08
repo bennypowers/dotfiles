@@ -1,0 +1,21 @@
+[Unit]
+Description=llama-swap OpenAI-compatible model router
+After=network.target
+StartLimitIntervalSec=120
+StartLimitBurst=3
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/llama-swap -watch-config -config %E/llama-swap/llama-swap.yaml -listen 127.0.0.1:9090
+Restart=on-failure
+RestartSec=10
+# Both model children live in this cgroup. Leave headroom for the desktop and
+# the 9070 XT display; the host also has 63G swap.
+MemoryHigh=52G
+MemoryMax=58G
+OOMPolicy=kill
+OOMScoreAdjust=500
+TimeoutStopSec=60
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,232 @@
+# llama-swap: one OpenAI-compatible endpoint in front of the local engines.
+# pi/gnhf only choose a model id; backend commands, ports and devices live
+# here. Benchmarks and tuning history: NOTES.md next to this file.
+
+healthCheckTimeout: 600
+logLevel: info
+
+models:
+  qwen4-35b-a3b-r9700-radiance:
+    # Qwen4 35B-A3B on radiance (R9700, ROCm/HIP): StillDeadcode IQR-V4 iq4r
+    # container, i8 KV, DFlash2 drafter (num-speculative-tokens 3).
+    # Config: radiance/qwen4-35b-a3b-r9700.yaml. radiance has no ${PORT}
+    # override, so it listens on fixed port 8080 and `proxy:` points
+    # llama-swap at it. Default backend for llm-mode: preloaded at startup
+    # and never auto-unloaded (globalTTL defaults to 0).
+    name: Qwen4 35B-A3B (radiance, R9700)
+    aliases:
+      - "qwen4-35b-a3b:r9700:radiance"
+    cmd: |
+      /usr/bin/radiance
+      --config ${env.XDG_CONFIG_HOME}/llama-swap/radiance/qwen4-35b-a3b-r9700.yaml
+    proxy: http://127.0.0.1:8080
+    checkEndpoint: /health
+    useModelName: qwen4-35b-a3b
+    unloadTimeout: 30
+
+  qwen4-35b-a3b-r9700-llama.cpp:
+    # Qwen4 35B-A3B via llama-server on the R9700 (Vulkan1): unsloth
+    # UD-Q4_K_XL (33.8 GiB, 2 shards), 200k ctx, q8_0 KV, Q8_0 MTP n3 draft.
+    # The ~10 GiB PLE n-gram table exceeds the 4 GiB --lazy-mode threshold,
+    # so its rows stream from disk; the card holds ~24 GiB of weights + KV.
+    # On-demand fallback: cannot coexist with the resident qwen4.
+    name: Qwen4 35B-A3B (llama.cpp)
+    aliases:
+      - "qwen4:35b-a3b:r9700:llama.cpp"
+    cmd: |
+      /usr/bin/llama-server
+      --host 127.0.0.1
+      --port ${PORT}
+      --jinja
+      --alias qwen4:35b-a3b
+      --model ${env.XDG_CACHE_HOME}/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/85a51187d937d87d799be9a10fa30732ee31432c/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+      --n-gpu-layers 99
+      --device Vulkan1
+      --flash-attn on
+      --ctx-size 204800
+      --cache-type-k q8_0
+      --cache-type-v q8_0
+      --parallel 1
+      --reasoning-budget 4096
+      --model-draft ${env.XDG_CACHE_HOME}/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/85a51187d937d87d799be9a10fa30732ee31432c/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf
+      --spec-type draft-mtp
+      --spec-draft-n-max 3
+    useModelName: qwen4-35b-a3b
+    unloadTimeout: 30
+
+  qwen4-35b-a3b-9070-radiance:
+    # Qwen4 35B-A3B on radiance (9070 XT display card, ROCm/HIP): same IQR-V4
+    # container, but the 16 GiB card can't hold the working set, so routed
+    # experts park in pinned host RAM and stream per-token. gpu-headroom-mib
+    # leaves ~3.5 GiB unclaimed for niri; radiance fails the load rather than
+    # claiming VRAM the desktop needs.
+    # Config: radiance/qwen4-35b-a3b-9070.yaml, fixed port 8081.
+    # UNTESTED: not yet loaded.
+    name: Qwen4 35B-A3B (radiance, 9070 XT)
+    aliases:
+      - "qwen4-35b-a3b:9070:radiance"
+    cmd: |
+      /usr/bin/radiance
+      --config ${env.XDG_CONFIG_HOME}/llama-swap/radiance/qwen4-35b-a3b-9070.yaml
+    proxy: http://127.0.0.1:8081
+    checkEndpoint: /health
+    useModelName: qwen4-35b-a3b
+    unloadTimeout: 30
+
+  qwen3.8-27b-r9700:
+    # Dense 27B via llama-server on the R9700 (Vulkan1): 262k ctx, q8_0 KV,
+    # MTP n3 draft, mmproj. On-demand; the Saber entry below is the
+    # alternative backend for qwen3.8:27b.
+    name: Qwen3.8 27B
+    aliases:
+      - "qwen3.8:27b:r9700"
+    cmd: |
+      /usr/bin/llama-server
+      --host 127.0.0.1
+      --port ${PORT}
+      --jinja
+      --alias qwen3.8:27b
+      --model ${env.XDG_CACHE_HOME}/huggingface/hub/models--unsloth--Qwen3.8-27B-GGUF/snapshots/4ca720788d1e01f1bff70c033e0d0028fd02e502/Qwen3.8-27B-UD-Q4_K_XL.gguf
+      --mmproj ${env.XDG_CACHE_HOME}/huggingface/hub/models--unsloth--Qwen3.8-27B-GGUF/snapshots/4ca720788d1e01f1bff70c033e0d0028fd02e502/mmproj-F16.gguf
+      --n-gpu-layers 99
+      --device Vulkan1
+      --flash-attn on
+      --ctx-size 262144
+      --cache-ram 16384
+      --cache-type-k q8_0
+      --cache-type-v q8_0
+      --parallel 1
+      --reasoning-budget 4096
+      --model-draft ${env.XDG_CACHE_HOME}/huggingface/hub/models--unsloth--Qwen3.8-27B-GGUF/snapshots/4ca720788d1e01f1bff70c033e0d0028fd02e502/MTP/mtp-Qwen3.8-27B-Q4_0.gguf
+      --spec-type draft-mtp
+      --spec-draft-n-max 3
+      --spec-draft-vocab ${env.XDG_DATA_HOME}/llama.cpp/models/qwen3.8-27b-dv-65536.bin
+    useModelName: qwen3.8-27b
+    unloadTimeout: 30
+
+  qwen3.8-27b-r9700-saber:
+    # Dense 27B on Saber (R9700, TP=1, native HIP): NVFP4 pack + DFlash2
+    # drafter, 65k ctx, prefix caching. On-demand so it never fights
+    # the resident qwen4 for the card at boot.
+    name: Qwen3.8 27B (Saber)
+    aliases:
+      - "qwen3.8:27b:r9700:saber"
+    cmd: |
+      /usr/bin/saber
+      serve
+      --engine real --engine-tp 1 --engine-device 0
+      --hip-lib /usr/lib64/libamdhip64.so.7
+      --pack ${env.XDG_DATA_HOME}/saber/packs/qwen38-27b-nvfp4-devfinal-tp1-fp8head
+      --prebuilt /usr/share/saber/kernels/gfx1201
+      --tokenizer ${env.XDG_DATA_HOME}/saber/assets/template_corpus.tokenizer.json
+      --chat-template ${env.XDG_DATA_HOME}/saber/assets/template_corpus.jinja
+      --engine-max-ctx 65536
+      --engine-prefill-rows 96,128,192,256,320,384,512,768,1024,1536,2048
+      --engine-decode-batches 1,2,4
+      --engine-decode-widths 1,8
+      --engine-max-seqs 4
+      --engine-draft-block 8
+      --engine-draft-pack ${env.XDG_DATA_HOME}/saber/packs/qwen38-dflash2-drafter-tp1-fp8head
+      --engine-budget-mib 30500
+      --engine-rectangular-widths
+      --enable-prefix-caching on
+      --served-model-name "Qwen3.8:27b"
+      --host 127.0.0.1
+      --port ${PORT}
+    env:
+      - "HIP_VISIBLE_DEVICES=1"
+      - "GPU_MAX_HW_QUEUES=3"
+      - "CUDA_VISIBLE_DEVICES="
+    checkEndpoint: /v1/models
+    useModelName: qwen3.8-27b
+    unloadTimeout: 30
+
+  inkling2mini-r9700:
+    # Inkling 2 Mini on Saber (R9700, TP=1, native HIP): MoE 128 experts
+    # top-8, NVFP4 routed experts (layers 0-19) + MXFP8 (20-23), int8 trunk/LM
+    # head, DFlash2 drafter (k7, confidence gate 0.4/2). 18.2 GiB weights.
+    # 2 seqs x 32768 ctx: KV costs ~57 KB/token/seq, so slot count trades
+    # context for concurrency (8 x 32K OOMs). Long-context quality above 16K
+    # is unverified. Shares the R9700 with the other LLM backends (the
+    # r9700-llm matrix set).
+    # --ink-out must exist (llama-swap execs cmd directly, no shell);
+    # recreate if ~/.cache/saber is ever wiped.
+    name: Inkling 2 Mini (Saber)
+    aliases:
+      - "inkling-2-mini"
+    cmd: |
+      /usr/bin/saber
+      engine
+      --pack ${env.XDG_DATA_HOME}/saber/packs/inkling-2-mini-nvfp4/tp1
+      --tp 1
+      --prebuilt /usr/share/saber/kernels/gfx1201
+      --hip-lib /usr/lib64/libamdhip64.so.7
+      --ink-serve ${PORT}
+      --ink-serve-seqs 2
+      --ink-serve-ctx 32768
+      --ink-max-ctx 32768
+      --ink-out ${env.XDG_CACHE_HOME}/saber/serve-inkling
+      --ink-dflash2-path ${env.XDG_DATA_HOME}/saber/packs/inkling-2-mini-dflash2
+    env:
+      - "HIP_VISIBLE_DEVICES=1"
+      - "GPU_MAX_HW_QUEUES=3"
+      - "CUDA_VISIBLE_DEVICES="
+    useModelName: Inkling-2-Mini
+    checkEndpoint: /v1/models
+    unloadTimeout: 30
+
+  comfyui_auto:
+    # ComfyUI on the R9700, on-demand, served at /comfyui/ (the reserved id
+    # the endpoint looks up by model ID; aliases and profile pins do not
+    # apply there). llama-swap ignores ComfyUI's websocket and its static/
+    # asset paths, so an open browser tab neither pins the model nor pulls
+    # it back after eviction; POST /api/prompt still starts it. The launcher
+    # keeps the torch device-order guard and the 18G/22G host-RAM cap from
+    # the retired systemd units. ttl: 0 -- websocket traffic does not reset
+    # the TTL, so auto-unload would kill long renders mid-flight; the
+    # matrix router evicts it when an R9700 LLM is requested instead.
+    cmd: |
+      ${env.XDG_CONFIG_HOME}/llama-swap/comfyui-r9700.sh
+      ${PORT}
+    checkEndpoint: /
+    ttl: 0
+    unlisted: true
+    unloadTimeout: 60
+
+# Mode switch for pi: pi requests the virtual id `qwen4-35b-a3b`; the active
+# profile pins it to a real entry. Flip at runtime with:
+#   curl -X PUT http://127.0.0.1:9090/api/profiles/active -d '{"name":"comfy-mode"}'
+# hooks.on_startup makes llm-mode the default at boot: the profile is
+# selected and qwen4-35b-a3b-r9700-radiance is preloaded (loaded without a
+# request). The active profile survives config reloads in this build.
+hooks:
+  on_startup:
+    profile: llm
+
+profiles:
+  llm:
+    description: "Qwen4 on R9700 (big LLM resident), ComfyUI evicted"
+    pins:
+      qwen4-35b-a3b: "qwen4-35b-a3b:r9700:radiance"
+  comfy:
+    description: "ComfyUI on R9700, Qwen4 on 9070 (parked experts)"
+    pins:
+      qwen4-35b-a3b: "qwen4-35b-a3b:9070:radiance"
+
+routing:
+  router:
+    use: matrix
+    settings:
+      matrix:
+        # Invariant: qwen and ComfyUI never share the R9700. Every model is
+        # in exactly one set, so each request maps to one allowed
+        # combination and everything outside it is evicted:
+        #   - any R9700 LLM runs alone (evicts ComfyUI and the 9070);
+        #   - ComfyUI (R9700) coexists only with qwen4 on the 9070.
+        # Sets allow subsets, so requesting qwen4-9070 does not preload
+        # ComfyUI, and requesting ComfyUI does not preload qwen4-9070.
+        # Note: while an LLM request arrives, ComfyUI keeps getting
+        # evicted -- flip to comfy-mode (above) before a comfy session.
+        sets:
+          r9700-llm: "inkling2mini-r9700 | qwen3.8-27b-r9700 | qwen3.8-27b-r9700-saber | qwen4-35b-a3b-r9700-llama.cpp | qwen4-35b-a3b-r9700-radiance"
+          comfy-r9700: "comfyui_auto & qwen4-35b-a3b-9070-radiance"
